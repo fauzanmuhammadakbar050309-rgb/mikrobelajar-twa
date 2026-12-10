@@ -65,6 +65,11 @@ jobs:
                   targetCompatibility JavaVersion.VERSION_17
               }
           }
+          configurations.all {
+              resolutionStrategy {
+                  force 'androidx.browser:browser:1.6.0'
+              }
+          }
           dependencies {
               implementation 'androidx.appcompat:appcompat:1.6.1'
               implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
@@ -97,10 +102,7 @@ jobs:
           </manifest>
           EOF
 
-          # Ini adalah gambar PNG asli berukuran 1x1 pixel berwarna biru
           B64_ICON="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
-          
-          # Salin ikon yang valid ke semua folder mipmap
           for dir in mipmap-hdpi mipmap-mdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
             echo "$B64_ICON" | base64 -d > app/src/main/res/$dir/ic_launcher.png
           done
