@@ -7,13 +7,13 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v3
         with:
           accept-android-sdk-licenses: true
 
@@ -29,32 +29,36 @@ jobs:
 
           # settings.gradle
           cat > settings.gradle << 'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
           rootProject.name = "MikroBelajar"
           include ':app'
           EOF
 
           # build.gradle (root)
           cat > build.gradle << 'EOF'
-          buildscript {
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-              dependencies {
-                  classpath 'com.android.tools.build:gradle:8.1.0'
-              }
-          }
-          allprojects {
-              repositories {
-                  google()
-                  mavenCentral()
-              }
+          plugins {
+              id 'com.android.application' version '8.2.0' apply false
           }
           EOF
 
           # app/build.gradle
           cat > app/build.gradle << 'EOF'
-          apply plugin: 'com.android.application'
+          plugins {
+              id 'com.android.application'
+          }
 
           android {
               namespace 'com.mikrobelajar.app'
@@ -116,16 +120,18 @@ jobs:
           </resources>
           EOF
 
-          # Placeholder icon (harus diganti nanti, untuk build test cukup)
-          echo "Placeholder icon - replace with real PNG" > app/src/main/res/mipmap-hdpi/ic_launcher.png
-          echo "Placeholder icon - replace with real PNG" > app/src/main/res/mipmap-mdpi/ic_launcher.png
-          echo "Placeholder icon - replace with real PNG" > app/src/main/res/mipmap-xhdpi/ic_launcher.png
-          echo "Placeholder icon - replace with real PNG" > app/src/main/res/mipmap-xxhdpi/ic_launcher.png
-          echo "Placeholder icon - replace with real PNG" > app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          # Placeholder icon (Warna solid 1x1 pixel PNG base64)
+          B64_ICON="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+          for dir in mipmap-hdpi mipmap-mdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            echo $B64_ICON | base64 -d > app/src/main/res/$dir/ic_launcher.png
+          done
+
+      - name: Generate Gradle Wrapper
+        run: gradle wrapper --gradle-version 8.2
 
       - name: Build APK
         run: |
-          chmod +x gradlew 2>/dev/null || gradle wrapper --gradle-version 8.1.0
+          chmod +x gradlew
           ./gradlew assembleDebug
 
       - name: Upload APK
