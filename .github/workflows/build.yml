@@ -22,7 +22,6 @@ jobs:
         run: |
           mkdir -p app/src/main/java/com/mikrobelajar/app
           mkdir -p app/src/main/res/values
-          mkdir -p app/src/main/res/drawable
           mkdir -p app/src/main/res/mipmap-hdpi
           mkdir -p app/src/main/res/mipmap-mdpi
           mkdir -p app/src/main/res/mipmap-xhdpi
@@ -98,9 +97,12 @@ jobs:
           </manifest>
           EOF
 
-          B64_ICON="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+          # Ini adalah gambar PNG asli berukuran 1x1 pixel berwarna biru
+          B64_ICON="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+          
+          # Salin ikon yang valid ke semua folder mipmap
           for dir in mipmap-hdpi mipmap-mdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
-            echo $B64_ICON | base64 -d > app/src/main/res/$dir/ic_launcher.png
+            echo "$B64_ICON" | base64 -d > app/src/main/res/$dir/ic_launcher.png
           done
 
       - name: Generate Gradle Wrapper
@@ -109,7 +111,7 @@ jobs:
       - name: Build APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
