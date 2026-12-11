@@ -1,13 +1,14 @@
 #!/bin/bash
-set -e # Hentikan script jika ada error
+set -e 
 
 echo "Mengunduh template..."
-git clone https://github.com/GoogleChrome/android-browser-helper.git twa-template
-cd twa-template/demos/twa-demo
+git clone https://github.com/GoogleChromeLabs/svgomg-twa.git twa-template
+cd twa-template
 
 echo "Mengganti nama paket dan URL..."
-sed -i 's/com.google.androidbrowserhelper.demos.twa/com.mikrobelajar.app/g' app/build.gradle
-sed -i 's|https://google.com|https://mikrobelajar.vercel.app|g' app/src/main/AndroidManifest.xml
+sed -i 's/com.svgomg.twa/com.mikrobelajar.app/g' app/build.gradle
+sed -i 's|https://svgomg.com|https://mikrobelajar.vercel.app|g' app/src/main/AndroidManifest.xml
+sed -i 's/SVGOMG/Mikro Belajar/g' app/src/main/res/values/strings.xml
 
 echo "Membuat ikon placeholder..."
 mkdir -p app/src/main/res/mipmap-hdpi
